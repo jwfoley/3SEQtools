@@ -49,6 +49,7 @@ parser.add_argument('-u', '--umi', action = 'store', type = int, default = 5, he
 parser.add_argument('-g', '--g_overhang', action = 'store', type = int, default = 3, help = 'length of G-overhang')
 parser.add_argument('-l', '--min_length', action = 'store', type = int, default = 1, help = 'minimum length of sequences to keep (after trimming)')
 parser.add_argument('-L', '--truncate_length', action = 'store', type = int, default = 0, help = 'length to truncate sequences (before trimming), 0 for no truncation')
+parser.add_argument('-n', '--no_name', action = 'store_true', help = 'don\'t add UMi sequence to read name')
 parser.add_argument('--bcl2fastq_trim_length', action = 'store', type = int, default = 35, help = 'length of the all-N reads generated when bcl2fastq trims below the threshold (--minimum-trimmed-read-length)')
 parser.add_argument('infile', action = 'store', nargs = '?', type = argparse.FileType('r'), default = sys.stdin)
 parser.add_argument('outfile', action = 'store', nargs = '?', type = argparse.FileType('w'), default = sys.stdout)
@@ -82,7 +83,7 @@ for name, seq, qualities in readfq(args.infile):
 		
 		# write trimmed read
 		seq = seq[header_length:]
-		name += ':' + umi_seq
+		if not args.no_name: name += ':' + umi_seq
 		args.outfile.write(writefq(name, seq, qualities[header_length:]))
 
 # print read count
