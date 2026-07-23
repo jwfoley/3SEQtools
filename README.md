@@ -3,43 +3,38 @@
 Pipelines for processing and QC of data from Smart-3SEQ or classic 3SEQ. Most scripts will show their usage options if you invoke them with the `--help` flag. Most scripts have hardcoded constants defined at the top so you can customize them to your needs.
 
 
-## FASTQ generation pipeline
+## FASTQ alteration
 
-### `make_fastq.sh`
+### `extract_umi.py`
 
-Wrapper to call `bcl2fastq` with preferred settings and simpler usage. Mostly used with NextSeq data so some features might not make sense on other platforms (e.g. `--no-lane-splitting` could be bad on HiSeq).
+Moves the UMI to the read metadata and discards the G-overhang in every read of FASTQ data. Generates a simple log of trimmed read lengths. `align_smart-seq.sh` invokes this and lets Cutadapt do the poly(A) and adapter removal instead. Much faster with PyPy.
 
+### `trim_fastq.sh`
 
-## FASTQ alteration pipeline
-
-### `umi_homopolymer.py`
-
-Removes the poly(A) tail, moves the UMI to the read metadata, and discards the G-overhang in every read of FASTQ data. Generates a simple log of trimmed read lengths. `align_smart-seq.sh` etc. invoke this but let the aligner do the poly(A) removal instead. Much faster with PyPy.
+Perform the UMI extraction and adapter/poly(A) trimming and output trimmed FASTQ files. Meant only if trimmed FASTQ needs to be stored for later reference because `star_smart-3seq.sh` already performs these steps on the fly.
 
 
-## Alignment pipelines
+## Read alignment
 
-### `align_smart-3seq.sh`
+### `star_smart-3seq.sh`
 
-Starts from a list of single-end Illumina FASTQ files and aligns them into sorted, indexed, duplicate-marked BAM files. `samtools` and `STAR` are expected to be in your `PATH` and [UMI-dedup](https://github.com/jwfoley/umi-dedup) locally installed. You must provide the path to a prepared STAR genome directory. `pypy` and `pigz` are preferred for performance but not required. Note that STAR uses a lot of memory, e.g. about 25 GB for the human genome, so be sure to run this on a suitable computer.
+Starts from a list of single-end Illumina FASTQ files and aligns them into sorted, indexed BAM files using STAR with optional gene hit counts using featureCounts. `cutadapt`, `STAR`, `samtools`, and `featureCounts` are expected to be in your `PATH`. You must provide the path to a prepared STAR genome directory. `pypy` is preferred for performance but not required. Note that STAR uses a lot of memory, e.g. about 30 GB for the human genome, so be sure to run this on a suitable computer.
 
 #### Options
 
-* `-n [length]`: extract leading UMI of specified length (default 5)
-* `-g [length]`: discard specified number of bases after UMI (default 3)
-* `-t [length]`: truncate reads to specified length
-* `-d`: skip duplicate marking
+* `-f [GTF/GFF3 file]`: Use featureCounts to create gene hit tables, one per input file. These can be read into R with `read.featureCounts()` from the [bioinfo repo](https://github.com/jwfoley/bioinfo)
+* `-n`: Do not create BAM files
 
-### `slurm_align_smart-3seq.sh`
+### `quasi-align_smart-3seq.sh`, `novoalign_smart-3seq.sh`
 
-Version of `align_smart-3seq.sh` to use on computing clusters powered by SLURM (submits a job array).
+Old experimental pipelines using other (quasi-)aligners. These didn't seem to work well and haven't been tested in years.
 
-### `quasi-align_smart-3seq.sh` and `slurm_quasi-align_smart-3seq.sh`
+### `slurm_*.sh`
 
-Experimental pipeline using Salmon to quasi-align the data with special options that make sense for 3SEQ. This doesn't seem to get good results, though.
+Old wrappers to run the pipeline on SLURM Workload Manager. These scripts haven't been maintained in years.
 
 
-## Read-counting pipeline
+## Read-counting
 
 ### `make_expression_table.R`
 
@@ -58,7 +53,7 @@ Makes graphs and tables from the output (log files) of `align_smart-3seq.sh` or 
 
 ### `graph_trimmed_lengths.R`
 
-Makes graphs of trimmed insert lengths from the log files of `umi_homopolymer.py`.
+Makes graphs of trimmed insert lengths from the log files of `extract_umi.py`.
 
 ### `aggregate_star_logs.py`
 
@@ -66,7 +61,7 @@ Collects the log files from STAR alignments into a simple spreadsheet.
 
 ### `trim_fastqc.sh`
 
-Wrapper to run FastQC after trimming the data with `umi_homopolymer.py`.
+Wrapper to run FastQC after trimming the data with `extract_umi.py`.
 
 
 ## Miscellaneous

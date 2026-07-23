@@ -22,7 +22,7 @@ names(graph.dims) <- c("width", "height")
 # define functions
 
 filename.suffix <- list(
-	trim =      ".trim.log",
+	trim =      ".umi.log",
 	align =     ".align.log",
 	dedup =     ".dedup.log",
 	category =  ".category.log",
@@ -39,7 +39,7 @@ read.category.colors <- c(
 	"PCR dimer" =         "red2"
 )
 
-dedup.category.colors <- c(
+duplicate.colors <- c(
 	"duplicate" =         "orange",
 	"non-duplicate" =     "blue"
 )
@@ -153,8 +153,8 @@ plot.dedup <- function(dedup.results) {
 	ggplot(count.frame) +
 		geom_col(aes(library, reads, fill = category), width = 1) +
 		scale_y_continuous(label = comma, expand = c(0, 0)) +
-		scale_fill_manual(values = dedup.category.colors) +
-		coord_flip() +
+		scale_fill_manual(values = duplicate.colors) +
+		coord_flip() +	
 		graph.theme +
 		ylab("uniquely aligned reads") + # y because flipped coordinates
 		geom_segment(aes(x = x, xend = xend, y = y, yend = y), data = estimate.frame)
