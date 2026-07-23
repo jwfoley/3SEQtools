@@ -6,7 +6,7 @@ library(ggplot2)
 library(scales)
 
 TABLE.HEADER <- "trimmed read length counts"
-EXPECTED.FILE.SUFFIX <- "\\.trim\\.log$" # regular expression
+EXPECTED.FILE.SUFFIX <- "\\.umi\\.log$" # regular expression
 
 files <- commandArgs(trailingOnly = T)
 
