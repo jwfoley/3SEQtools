@@ -9,7 +9,7 @@
 
 
 ulimitn=1048576 # for ulimit -n: STAR needs a lot of temporary filehandles for sorting
-N_job=1 # you may increase this, and decrease N_thread accordingly, if STAR is not parallelized well enough to make full use of your CPU (e.g. more than ~20 logical cores); note the reference genome is shared, so marginal memory requirement depends only on FASTQ size
+N_job=1 # You may increase this, and decrease N_thread accordingly, if STAR is not parallelized well enough to make full use of your CPU (e.g. more than ~20 logical cores); note the reference genome is shared, so marginal memory requirement depends only on FASTQ size
 N_thread=$(nproc)
 adapter_trim_path=cutadapt
 adapter_trim_options=(
@@ -105,10 +105,12 @@ fi
 
 genome_tmp_dir=$(mktemp -d --suffix .align_smart-3seq.genome)
 cd $genome_tmp_dir
-echo -n 'loading genome into shared memory... ' >&2
+echo 'loading genome into shared memory... ' >&2
+echo 'if the batch aborts, remember to unload the genome:' >&2
+echo '  $ cd $(mktemp -d);' "$star_path --genomeLoad Remove --genomeDir $genome_dir" >&2
 $star_path --genomeLoad LoadAndExit --genomeDir $genome_dir > /dev/null
 cd $wd
-echo 'done' >&2
+echo 'loaded genome' >&2
 
 
 parallel -j $N_job --session '
