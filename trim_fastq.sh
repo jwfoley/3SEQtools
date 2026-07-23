@@ -9,6 +9,7 @@ adapter_trim_options=(
 	'-n 2' # trim both sequences from the same read if applicable
 	'-a AGATCGGAAGAGCACACGTCTGAACTCCAGTCA' # TruSeq P7 adapter sequence (assumes you haven't already trimmed it in bcl2fastq!)
 	'-a AAAAAAAAA' # shortened because sequencing errors may create false negatives
+	"-j $N_thread"
 )
 umi_trim_path="pypy3 $(dirname $0)/extract_umi.py" # if pypy3 is unavailable, substitute python3 (slower)
 umi_trim_options=(
