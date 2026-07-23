@@ -112,7 +112,7 @@ $star_path --genomeLoad LoadAndExit --genomeDir $genome_dir > /dev/null
 cd $wd
 echo 'loaded genome' >&2
 
-
+echo 'aligning reads...' >&2
 parallel -j $N_job --session '
 	set -euo pipefail
 	rootname=$(basename {} .fastq.gz)
